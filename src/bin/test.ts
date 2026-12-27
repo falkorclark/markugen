@@ -5,6 +5,9 @@ import colors from 'colors';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs';
 import { MarkugenArgs } from '../commands/markugenargs';
+import { Marked } from 'marked';
+import markedDirectives from '../extensions/markeddirectives';
+import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
@@ -26,6 +29,7 @@ async function main()
     pdf: pdf,
     docs: docs,
     string: string,
+    directives: directives,
     config: config,
   };
 
@@ -65,6 +69,26 @@ async function main()
     console.error(colors.red(e.stack));
     process.exit(1);
   }
+}
+
+function directives()
+{
+  const marked = new Marked(markedDirectives());
+  assert.equal(marked.parse('See `Foo::bar` here.'), '<p>See <code>Foo::bar</code> here.</p>\n');
+  assert.equal(
+    marked.parse('See [Foo::bar](docs/Foo::bar) here.'),
+    '<p>See <a href="docs/Foo::bar">Foo::bar</a> here.</p>\n',
+  );
+  assert.equal(marked.parse('# Foo::bar'), '<h1>Foo::bar</h1>\n');
+  assert.equal(marked.parse('a::b'), '<p>a::b</p>\n');
+  assert.equal(marked.parse('    ::br'), '<pre><code>::br\n</code></pre>\n');
+  for (const indent of ['', ' ', '  ', '   '])
+  {
+    assert.equal(marked.parse(`${indent}::br`), '<br />\n');
+    assert.equal(marked.parse(`:span[text]\n${indent}::br`), '<p><span>text</span></p>\n<br />\n');
+  }
+  const tabs = marked.parse(':::tabs\n::tab[Example]\nBody\n:::', { async: false });
+  assert.match(tabs, /markugen-tabs-container/);
 }
 
 const htmlOptions = {

@@ -5,14 +5,13 @@ import colors from 'colors';
 import Markugen, { MarkugenOptions } from './markugen';
 import { Marked } from 'marked';
 import markedAlert from 'marked-alert';
-import { createDirectives, presetDirectiveConfigs } from 'marked-directive';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';
 import markedDocument from './extensions/markeddocument';
 import markedLinks from './extensions/markedlinks';
 import markedCommands from './extensions/markedcommands';
-import { tabsDirective } from './extensions/tabdirectives';
+import markedDirectives from './extensions/markeddirectives';
 import markedCopySaveCode from './extensions/markedcopysavecode';
 import { Page, PageConfig, Sitemap } from './page';
 import { defaultThemes, Themes } from './themes';
@@ -880,10 +879,7 @@ export default class HtmlGenerator extends Generator
     // create marked and extensions
     const marked = new Marked(
       markedAlert(),
-      createDirectives([
-        ...presetDirectiveConfigs,
-        tabsDirective,
-      ]),
+      markedDirectives(),
       gfmHeadingId(),
       markedHighlight({
         langPrefix: 'hljs language-',
